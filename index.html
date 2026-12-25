@@ -15,8 +15,8 @@
 :root{--acc:#dd2738;--ink:#16171d;--mute:#656877;--w:min(56vw,280px)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#fff;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,26px);
+body{background:#fff;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(10px,2.6vh,26px);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;transition:background .6s;
   background:radial-gradient(60vmax 45vmax at 50% 52%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%)}
@@ -35,9 +35,16 @@ header h1{font-weight:800;font-size:clamp(1.7rem,6vw,2.4rem);letter-spacing:-.03
 .card.h{opacity:0;pointer-events:none}
 .card:focus-visible,.arrow:focus-visible,.dot:focus-visible,.btn:focus-visible,#inst:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-.info{text-align:center;max-width:min(88vw,430px);min-height:8em;display:flex;flex-direction:column;align-items:center;gap:8px}
+.info{text-align:center;width:min(90vw,430px);display:flex;flex-direction:column;align-items:center;gap:8px}
 .info h2{font-size:clamp(1.4rem,4.5vw,1.9rem);font-weight:800;letter-spacing:-.015em}
-.info p{color:var(--mute);line-height:1.45;font-size:.97rem}
+.info p{color:var(--mute);line-height:1.45;font-size:.97rem;text-wrap:balance;min-height:2.9em}
+#tags{display:flex;list-style:none;justify-content:center;flex-wrap:wrap;gap:6px;padding:0}
+#tags li{padding:4px 10px;border-radius:999px;font-size:.81rem;line-height:1.2;font-weight:650;
+  background:#f2f3f8;background:color-mix(in srgb,var(--acc) 10%,white);
+  color:var(--ink);color:color-mix(in srgb,var(--acc) 58%,#151621);
+  border:1px solid color-mix(in srgb,var(--acc) 21%,transparent)}
+@media(max-width:460px){.info p{min-height:4.35em}}
+@media(max-width:350px){#tags li{font-size:.76rem;padding:4px 8px}.info p{font-size:.9rem}}
 .row{display:flex;gap:10px;margin-top:4px}
 .btn{padding:12px 30px;border-radius:999px;border:1.5px solid var(--acc);font:700 1rem "Bricolage Grotesque",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s}
 .btn:active{transform:scale(.95)}
@@ -65,8 +72,8 @@ dialog .btn{padding:11px 16px}
 dialog{margin:auto}
 @media(max-width:380px){header{gap:7px}header h1{font-size:1.4rem}#inst{padding:8px 10px}.dot{width:9px;height:9px}}
 @media(max-width:330px){.dots{gap:5px}.arrow{height:38px;width:38px}}
-@media(max-height:620px){body{overflow-y:auto;justify-content:safe center;padding:12px 0;gap:10px}:root{--w:min(53vw,34vh,200px)}.info{min-height:0}.btn{padding:9px 22px}header img{width:38px}.nav{padding-bottom:8px}}
-@media(max-height:480px) and (orientation:landscape){body{display:grid;grid-template-columns:42% 58%;grid-template-rows:auto 1fr auto;row-gap:0;column-gap:0;align-items:center;justify-items:center;overflow-x:hidden}header,.nav{grid-column:1 / -1}.wheel{overflow:hidden;height:calc(var(--w) + 46px)}.card{top:20px}.info{padding:0 16px}header h1{font-size:1.45rem}.info p{font-size:.89rem}}
+@media(max-height:700px){body{overflow-y:auto;justify-content:safe center;padding:12px 0;gap:10px}:root{--w:min(53vw,34vh,200px)}.info{gap:6px}.btn{padding:9px 22px}header img{width:38px}.nav{padding-bottom:8px}}
+@media(max-height:480px) and (orientation:landscape){body{display:grid;grid-template-columns:42% 58%;grid-template-rows:auto 1fr auto;row-gap:0;column-gap:0;align-items:center;justify-items:center;overflow-x:hidden}header,.nav{grid-column:1 / -1}.wheel{overflow:hidden;height:calc(var(--w) + 46px)}.card{top:20px}.info{width:100%;padding:0 14px}#tags li{padding:3px 8px;font-size:.76rem}header h1{font-size:1.45rem}.info p{font-size:.89rem}}
 </style>
 </head>
 <body>
@@ -77,7 +84,9 @@ dialog{margin:auto}
 </header>
 <div class="wheel" id="wheel" role="group" aria-label="Rueda de juegos"></div>
 <div class="info" aria-live="polite">
-  <h2 id="t"></h2><p id="d"></p>
+  <h2 id="t"></h2>
+  <ul id="tags" aria-label="Etiquetas"></ul>
+  <p id="d"></p>
   <div class="row">
     <a class="btn play" id="go" href="#">Jugar</a>
     <button class="btn ins" id="gi">Instalar</button>
@@ -92,7 +101,7 @@ dialog{margin:auto}
 <dialog id="dlg">
   <h3 id="dt"></h3>
   <p>Abre el juego y usa su botón de instalación o el menú del navegador si ofrece la opción Instalar app.</p>
-  <p>En iPhone/iPad: Compartir → Añadir a pantalla de inicio.</p>
+  <p>En iPhone o iPad, toca Compartir y luego Añadir a pantalla de inicio.</p>
   <div class="row">
     <button class="btn ins" id="dc">Cancelar</button>
     <a class="btn play" id="da" href="#">Abrir juego</a>
@@ -102,18 +111,18 @@ dialog{margin:auto}
 <script>
 const BASE="https://whis5795.github.io/";
 const G=[
- {n:"Escríbelos todos",d:"Escribe de memoria el nombre de los 1025 Pokémon, en solitario o en cooperativo. Incluye el modo El impostor.",u:"Type-them-all-2.0/",i:"type-them-all",c:"#dd2738"},
- {n:"Bubul",d:"Juego de estrategia de burbujas.",u:"Bubul/",i:"bubul",c:"#0097c2"},
- {n:"PokeRogue",d:"Juego web de Pokémon, para jugar desde el navegador.",u:"PokeRogue/",i:"pokerogue",c:"#d18314"},
- {n:"Lo Vendo Caro",d:"Compra cosas baratas, invéntales una historia y revéndelas caras convenciendo a los clientes por chat.",u:"SellSim/",i:"sellsim",c:"#c97a22"},
- {n:"Timpo",d:"El arte de pescar.",u:"timpo/",i:"timpo",c:"#d99a1c"},
- {n:"Ferrothor",d:"Salva los tiernos, acaba con los loquitos.",u:"Ferrothorn/",i:"ferrothor",c:"#f0657a"},
- {n:"Casualy",d:"Construye tu mazo, despliega tus tropas y domina la arena. Incluye el modo Nostalgia, entrenamiento y duelos en línea.",u:"Casualy/",i:"casualy",c:"#4d9b42"},
- {n:"AKing",d:"Peón contra rey. Supera los desafíos en solitario o juega en línea con un amigo.",u:"AKing/",i:"aking",c:"#7543c4"},
- {n:"Pokémon Evolved",d:"Elige a tu compañero, personaliza tu personaje y explora los biomas del Valle de Alba.",u:"Pokevolve/",i:"pokevolve",c:"#0878ad"},
- {n:"Forwhat?",d:"Explora la mina, funde minerales y forja armas en tu taller.",u:"Forwhat/",i:"forwhat",c:"#bd5219"},
- {n:"Rata Rush",d:"Esquiva el tráfico, salta por las rampas y derrota a los jefes en una carrera en 3D.",u:"Rat-Rush/",i:"rata-rush",c:"#cc285b"},
- {n:"Zao",d:"Explora la isla, personaliza a tus personajes y juega a la pelota o al tres en raya.",u:"./zao/index.html",i:"zao",c:"#7156b3"}
+ {n:"Escríbelos todos",d:"¿Cuántos de los 1025 Pokémon recuerdas? Escribe sus nombres a solas o con amigos.",tags:["Memoria", "Casual", "Cooperativo"],u:"Type-them-all-2.0/",i:"type-them-all",c:"#dd2738"},
+ {n:"Bubul",d:"¿Atacar o curarte? Usa tu jabón para comprar burbujas y gana dos asaltos.",tags:["2D", "Estrategia", "En línea"],u:"Bubul/",i:"bubul",c:"#0097c2"},
+ {n:"PokeRogue",d:"Forma tu equipo Pokémon y desafía a los líderes de gimnasio para ganar medallas.",tags:["Aventura", "Combate", "Por turnos"],u:"PokeRogue/",i:"pokerogue",c:"#d18314"},
+ {n:"Lo Vendo Caro",d:"Encuentra una ganga, invéntale una historia y negocia el precio por chat.",tags:["Simulación", "Comercio"],u:"SellSim/",i:"sellsim",c:"#c97a22"},
+ {n:"Timpo",d:"Lanza el anzuelo en distintas zonas y descubre qué peces te faltan por atrapar.",tags:["2D", "Pesca", "Casual"],u:"timpo/",i:"timpo",c:"#d99a1c"},
+ {n:"Ferrothor",d:"Forja tu arma y defiende a los tiernos de las hordas de loquitos.",tags:["2D", "Acción", "Cooperativo"],u:"Ferrothorn/",i:"ferrothor",c:"#f0657a"},
+ {n:"Casualy",d:"Arma tu mazo y decide dónde colocar cada tropa para ganar el duelo.",tags:["Cartas", "Estrategia", "En línea"],u:"Casualy/",i:"casualy",c:"#4d9b42"},
+ {n:"AKing",d:"Eres un peón con un arma. ¿Podrás abrirte paso por el tablero y derribar al rey?",tags:["Ajedrez", "Por turnos", "En línea"],u:"AKing/",i:"aking",c:"#7543c4"},
+ {n:"Pokémon Evolved",d:"Elige a tu Pokémon y explora el Valle de Alba. ¡Hasta puedes dibujar a tu personaje!",tags:["2D", "Aventura", "Exploración"],u:"Pokevolve/",i:"pokevolve",c:"#0878ad"},
+ {n:"Forwhat?",d:"Extrae minerales de la mina, fúndelos y forja tu propia arma a martillazos.",tags:["Simulación", "Minería", "Forja"],u:"Forwhat/",i:"forwhat",c:"#bd5219"},
+ {n:"Rata Rush",d:"Corre a contramano con Miel, salta sobre los autos y usa los cañones contra los jefes.",tags:["3D", "Carreras", "WiFi local"],u:"Rat-Rush/",i:"rata-rush",c:"#cc285b"},
+ {n:"Zao",d:"Dales tu estilo a los personajes de la isla y juega con ellos a la pelota o al tres en raya.",tags:["3D", "Casual", "Minijuegos"],u:"./zao/index.html",i:"zao",c:"#7156b3"}
 ];
 const link=g=>g.u.startsWith("./")?g.u:BASE+g.u;
 const N=G.length,wheel=document.getElementById("wheel"),dots=document.getElementById("dots"),$=id=>document.getElementById(id);
@@ -142,7 +151,16 @@ function render(){
   [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));
   [...dots.children].forEach((dot,k)=>dot.setAttribute("aria-current",String(k===cur)));
   const g=G[cur];
-  $("t").textContent=g.n;$("d").textContent=g.d;$("go").href=link(g);
+  if($("t").textContent!==g.n){
+    $("t").textContent=g.n;
+    $("tags").replaceChildren(...g.tags.map(tag=>{
+      const item=document.createElement("li");
+      item.textContent=tag;
+      return item;
+    }));
+    $("d").textContent=g.d;
+    $("go").href=link(g);
+  }
   document.documentElement.style.setProperty("--acc",g.c);
 }
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
